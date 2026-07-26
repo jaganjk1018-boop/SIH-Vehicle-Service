@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JK Auto - Advanced Service Register & billing Portal</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css?v=2.4">
+  <!-- Inline SVG Favicon to clear 404 errors -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  
+  <div class="hazard-strip"></div>
+
+  <!-- Worker Login Screen -->
+  <div id="login-screen" class="login-overlay-full">
+    <div class="login-card glass-panel">
+      <div class="login-brand">
+        <div class="logo-box">
+          <i data-lucide="wrench" class="logo-icon"></i>
+        </div>
+        <div>
+          <h2>JK AUTO</h2>
+          <span class="tag">Worker Portal</span>
+        </div>
+      </div>
+      <h3>Worker Access Portal</h3>
+      <p class="login-desc">Please enter your authorization credentials to unlock the service dashboard.</p>
+      
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-worker-id">Worker ID</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="user" class="input-icon"></i>
+            <input type="text" id="login-worker-id" placeholder="e.g. W-2026-0001" autocomplete="username" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="lock" class="input-icon"></i>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" id="btn-toggle-password" class="btn-toggle-pw" title="Toggle password visibility">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-remember-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="login-remember" checked>
+            <span>Remember active session</span>
+          </label>
+        </div>
+
+        <div id="login-error-msg" class="login-error hidden">
+          <i data-lucide="alert-triangle"></i>
+          <span id="login-error-text">Invalid Worker ID or Password.</span>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn-primary login-btn">
+          <span class="btn-text">Sign In</span>
+          <span class="spinner hidden" id="login-spinner"></span>
+        </button>
+      </form>
+
+      <div class="login-help-info">
+        <p><strong>Demo Access Codes:</strong></p>
+        <p>Worker ID: <code>W-2026-0001</code> | Password: <code>admin123</code> (Janakiraman E)</p>
+        <p>Worker ID: <code>W-2026-0002</code> | Password: <code>suresh123</code> (Suresh Kumar)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Wrapper -->
+  <div class="app-container hidden" id="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="logo-box">
+          <i data-lucide="wrench" class="logo-icon"></i>
+        </div>
+        <div>
+          <h2>JK AUTO</h2>
+          <span class="tag">SERVICE CENTRE</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="view-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="view-register">
+          <i data-lucide="clipboard-list"></i>
+          <span>Job Cards</span>
+        </button>
+        <button class="nav-item" data-view="view-assistant">
+          <i data-lucide="message-square"></i>
+          <span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-view="view-settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-logout" class="btn-logout-sidebar" title="Log Out Session">
+          <i data-lucide="log-out"></i>
+          <span>Log Out Worker</span>
+        </button>
+        <div class="db-status">
+          <span class="status-indicator online"></span>
+          <span id="sidebar-db-label">Database Loaded</span>
+        </div>
+        <div class="tech-version">v2.2 · SIH 2026</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Bar Header -->
+      <header class="top-header no-print">
+        <div class="header-title">
+          <h1 id="page-title">Service Dashboard</h1>
+          <p id="page-subtitle">Real-time statistics & business analytics</p>
+        </div>
+        <div class="header-right-actions">
+          <div class="worker-profile-pill" id="worker-profile-pill">
+            <i data-lucide="user-check"></i>
+            <div>
+              <span class="w-name" id="header-worker-name">Not Signed In</span>
+              <span class="w-id" id="header-worker-id">W-0000</span>
+            </div>
+          </div>
+          <div class="header-meta" id="header-meta">
+            Connecting to database...
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== VIEW 1: DASHBOARD ===== -->
+      <section id="view-dashboard" class="app-view active-view no-print">
+        <!-- KPI Dashboard Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper revenue">
+              <i data-lucide="indian-rupee"></i>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Total Billed Revenue</span>
+              <h3 id="kpi-total-revenue">₹0</h3>
+              <p class="kpi-subtext" id="kpi-revenue-split">Parts: ₹0 | Labour: ₹0</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper jobs">
+              <i data-lucide="activity"></i>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Active Jobs</span>
+              <h3 id="kpi-active-jobs">0</h3>
+              <p class="kpi-subtext" id="kpi-active-split">In Progress: 0 | Awaiting Parts: 0</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper speed">
+              <i data-lucide="hourglass"></i>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Avg Turnaround Time</span>
+              <h3 id="kpi-avg-turnaround">0.0 days</h3>
+              <p class="kpi-subtext">From check-in to delivery</p>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper satisfaction">
+              <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">On-Time Completion</span>
+              <h3 id="kpi-on-time-rate">0%</h3>
+              <p class="kpi-subtext" id="kpi-on-time-split">0 on time | 0 delayed</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+          <div class="chart-card glass-panel">
+            <div class="chart-header">
+              <h3>Job Distribution by Status</h3>
+              <p>Current workflow state totals</p>
+            </div>
+            <div class="chart-container">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="chart-card glass-panel">
+            <div class="chart-header">
+              <h3>Revenue Distribution</h3>
+              <p>Comparison of Parts vs Labour billings</p>
+            </div>
+            <div class="chart-container">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="chart-card glass-panel full-width">
+            <div class="chart-header">
+              <h3>Monthly Check-ins & Completion Outcomes</h3>
+              <p>Historical load analysis & delivery timeliness</p>
+            </div>
+            <div class="chart-container wide-chart">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 2: JOB CARDS REGISTER ===== -->
+      <section id="view-register" class="app-view no-print">
+        
+        <!-- List Panel (Default inside Job Cards view) -->
+        <div id="register-list-panel">
+          <div class="toolbar">
+            <div class="search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="search" id="search-input" placeholder="Search by job ID, vehicle number, customer or details..." autocomplete="off">
+            </div>
+            
+            <div class="filter-controls">
+              <select id="status-filter" class="select-input">
+                <option value="all">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="in_progress">In Progress</option>
+                <option value="awaiting_parts">Awaiting Parts</option>
+              </select>
+              
+              <select id="outcome-filter" class="select-input">
+                <option value="all">All Outcomes</option>
+                <option value="on_time">On-time Delivery</option>
+                <option value="delayed">Delayed Delivery</option>
+                <option value="in_progress">Still Pending</option>
+              </select>
+
+              <select id="sort-select" class="select-input">
+                <option value="date-in-desc">Date In: Newest First</option>
+                <option value="date-in-asc">Date In: Oldest First</option>
+                <option value="total-desc">Total Amount: High to Low</option>
+                <option value="total-asc">Total Amount: Low to High</option>
+                <option value="job-id-desc">Job ID: Descending</option>
+                <option value="job-id-asc">Job ID: Ascending</option>
+              </select>
+              
+              <button id="btn-create-job" class="btn-primary">
+                <i data-lucide="plus"></i>
+                <span>New Job Card</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container glass-panel">
+            <table class="jobs-table">
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th>Vehicle No</th>
+                  <th>Customer</th>
+                  <th>Work Description</th>
+                  <th class="num">Parts Cost</th>
+                  <th class="num">Labour Cost</th>
+                  <th class="num">Total Cost</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="job-list-tbody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+            
+            <!-- Mobile list container (replaces table on small screens) -->
+            <div id="job-list-mobile" class="job-list-mobile"></div>
+            
+            <div id="no-results" class="empty-state hidden">
+              <i data-lucide="alert-circle" class="empty-icon"></i>
+              <h3>No matching job cards found</h3>
+              <p>Try resetting the search terms or filters to locate specific records.</p>
+            </div>
+          </div>
+          
+          <!-- Table Footer Pagination/Info -->
+          <div class="table-footer">
+            <span id="result-count">Showing 0 of 0 records</span>
+            <div class="pagination" id="pagination-controls">
+              <!-- Dynamically populated pagination if needed, or simple status indicators -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Subview (Initially hidden) -->
+        <div id="register-detail-panel" class="hidden">
+          <button class="btn-secondary back-link-btn" id="back-to-list-btn">
+            <i data-lucide="arrow-left"></i> Back to Register
+          </button>
+          
+          <div class="detail-container">
+            <!-- Left Panel: Job Details & Invoice -->
+            <div class="detail-main glass-panel" id="invoice-printable-area">
+              <div class="invoice-header">
+                <div class="invoice-meta">
+                  <div class="invoice-logo">
+                    <i data-lucide="wrench"></i> JK AUTO
+                  </div>
+                  <div class="invoice-contact">
+                    <p>GSTIN: 33AAACJ1234F1Z8</p>
+                    <p>12/4, Grand Trunk Road, Chennai - 600028</p>
+                    <p>Support: +91 98765 43210 | contact@jkauto.com</p>
+                  </div>
+                </div>
+                <div class="invoice-title-block">
+                  <h2>JOB CARD & INVOICE</h2>
+                  <h3 id="detail-job-id">JC-2026-XXXX</h3>
+                  <div id="detail-invoice-status" class="status-pill">COMPLETED</div>
+                </div>
+              </div>
+              
+              <hr class="invoice-divider">
+
+              <!-- Customer & Vehicle Info Grid -->
+              <div class="invoice-info-grid">
+                <div>
+                  <h4 class="info-title">CUSTOMER DETAILS</h4>
+                  <p class="info-val"><strong id="detail-customer">John Doe</strong></p>
+                  <p class="info-sub">Phone: Simulated Customer</p>
+                </div>
+                <div>
+                  <h4 class="info-title">VEHICLE DETAILS</h4>
+                  <p class="info-val"><strong id="detail-vehicle-no">TN-09-AB-1234</strong></p>
+                  <p class="info-sub">Indian Registration Plate</p>
+                </div>
+                <div>
+                  <h4 class="info-title">WORK DATES</h4>
+                  <p class="info-sub">Received: <span id="detail-date-in" class="info-val-light">01-Jan-2026</span></p>
+                  <p class="info-sub">Delivered: <span id="detail-date-out" class="info-val-light">04-Jan-2026</span></p>
+                </div>
+                <div>
+                  <h4 class="info-title">DELIVERY METRIC</h4>
+                  <p class="info-sub">Promised: <span id="detail-promised-days">3 days</span></p>
+                  <p class="info-sub">Actual: <span id="detail-turnaround">2 days</span> <span id="detail-outcome-badge" class="badge">On Time</span></p>
+                </div>
+              </div>
+
+              <!-- Job Tracker / Stepper Timeline -->
+              <div class="stepper-wrapper no-print">
+                <h4 class="section-title">Workflow Progress Tracker</h4>
+                <div class="stepper">
+                  <div class="step step-active" id="step-received">
+                    <div class="step-icon"><i data-lucide="check"></i></div>
+                    <span class="step-label">Received</span>
+                  </div>
+                  <div class="step" id="step-diagnosis">
+                    <div class="step-icon"><i data-lucide="search"></i></div>
+                    <span class="step-label">Diagnosis</span>
+                  </div>
+                  <div class="step" id="step-parts">
+                    <div class="step-icon"><i data-lucide="box"></i></div>
+                    <span class="step-label">Parts Procurement</span>
+                  </div>
+                  <div class="step" id="step-progress">
+                    <div class="step-icon"><i data-lucide="wrench"></i></div>
+                    <span class="step-label">In Progress</span>
+                  </div>
+                  <div class="step" id="step-ready">
+                    <div class="step-icon"><i data-lucide="package"></i></div>
+                    <span class="step-label">Ready / Delivered</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Billing Itemized Statement -->
+              <div class="invoice-items">
+                <h4 class="section-title">Itemized Work Summary</h4>
+                <table class="item-table">
+                  <thead>
+                    <tr>
+                      <th class="desc-col">Description of Service & Repair Work</th>
+                      <th class="num-col">Parts Cost</th>
+                      <th class="num-col">Labour Cost</th>
+                      <th class="num-col">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td id="detail-work-description">General engine tuning and maintenance</td>
+                      <td class="num-col" id="detail-item-parts">₹0</td>
+                      <td class="num-col" id="detail-item-labour">₹0</td>
+                      <td class="num-col" id="detail-item-total">₹0</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Totals Block -->
+              <div class="invoice-summary">
+                <div class="summary-details">
+                  <p class="summary-row">
+                    <span>Parts Subtotal:</span>
+                    <span id="detail-sub-parts">₹0</span>
+                  </p>
+                  <p class="summary-row">
+                    <span>Labour Subtotal:</span>
+                    <span id="detail-sub-labour">₹0</span>
+                  </p>
+                  <p class="summary-row subtotal-divider">
+                    <span>Subtotal (Excl. GST):</span>
+                    <span id="detail-subtotal">₹0</span>
+                  </p>
+                  <p class="summary-row">
+                    <span>CGST (9%):</span>
+                    <span id="detail-cgst">₹0</span>
+                  </p>
+                  <p class="summary-row">
+                    <span>SGST (9%):</span>
+                    <span id="detail-sgst">₹0</span>
+                  </p>
+                  <div class="total-row-highlight">
+                    <span>Grand Total (Incl. GST):</span>
+                    <span id="detail-grand-total">₹0</span>
+                  </div>
+                  <div id="detail-partial-warning" class="partial-alert hidden">
+                    <i data-lucide="alert-triangle"></i>
+                    <span>Parts cost missing on file — total shown reflects labour only and does not represent the final bill.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="invoice-footer">
+                <p>Thank you for choosing JK Auto Service Center!</p>
+                <p class="terms">All repair works carry a 30-day workmanship warranty. Subject to Chennai jurisdiction.</p>
+              </div>
+            </div>
+            
+            <!-- Right Panel: Smart Info & Actions -->
+            <div class="detail-side no-print">
+              <div class="action-card glass-panel">
+                <h3>Job Actions</h3>
+                <div class="action-buttons-grid">
+                  <button id="btn-detail-edit" class="btn-primary full-width">
+                    <i data-lucide="edit-3"></i> Edit Details / Cost
+                  </button>
+                  <button id="btn-detail-print" class="btn-secondary full-width">
+                    <i data-lucide="printer"></i> Print Invoice
+                  </button>
+                  <button id="btn-detail-delete" class="btn-danger full-width">
+                    <i data-lucide="trash-2"></i> Delete Job Card
+                  </button>
+                </div>
+              </div>
+              
+              <div class="predictor-card glass-panel">
+                <div class="predictor-header">
+                  <i data-lucide="brain-circuit" class="brain-icon"></i>
+                  <h3>Delay Risk Analytics</h3>
+                </div>
+                <div class="predictor-body">
+                  <div class="risk-score-container">
+                    <div class="circular-progress" id="risk-progress">
+                      <span class="progress-value" id="risk-score-value">0%</span>
+                    </div>
+                    <div class="risk-label-group">
+                      <span class="risk-title">Risk Level</span>
+                      <span class="risk-badge" id="risk-badge">LOW</span>
+                    </div>
+                  </div>
+                  <p class="risk-explanation" id="risk-description">
+                    Based on current scheduling, parts status, and mechanic workload, this job card has a low probability of running behind schedule.
+                  </p>
+                </div>
+              </div>
+              
+              <div class="sms-card glass-panel">
+                <h3>Notification Simulator</h3>
+                <p class="card-desc">Simulate sending automated WhatsApp or SMS messages to the customer regarding status updates.</p>
+                <div class="sms-textarea-box">
+                  <div class="phone-frame-header">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                    <span class="phone-title">To: Customer</span>
+                  </div>
+                  <textarea id="sms-text" readonly></textarea>
+                </div>
+                <button id="btn-send-sms" class="btn-secondary full-width">
+                  <i data-lucide="send"></i> Send WhatsApp Alert
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ===== VIEW 3: AI ASSISTANT ===== -->
+      <section id="view-assistant" class="app-view no-print">
+        <div class="assistant-container glass-panel">
+          
+          <div class="assistant-intro">
+            <div class="ai-avatar">
+              <i data-lucide="bot"></i>
+            </div>
+            <h2>JK Auto Service Assistant</h2>
+            <p>Query operations, billing, and delay predictions across all job cards instantly using natural language commands.</p>
+          </div>
+
+          <div class="suggested-qs-section">
+            <h4>Suggested Queries:</h4>
+            <div class="suggested-qs" id="assistant-suggested-qs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="chat-viewport" id="assistant-chat-viewport">
+            <!-- Messages populated here -->
+          </div>
+
+          <form class="chat-input-form" id="assistant-chat-form">
+            <input type="text" id="assistant-chat-input" placeholder="Ask about customer records, specific vehicles, delays or financial metrics..." autocomplete="off">
+            <button type="submit" class="btn-primary">
+              <i data-lucide="send"></i>
+              <span>Send</span>
+            </button>
+          </form>
+          
+        </div>
+      </section>
+
+      <!-- ===== VIEW 4: SETTINGS ===== -->
+      <section id="view-settings" class="app-view no-print">
+        <div class="settings-grid">
+          
+          <div class="settings-card glass-panel">
+            <h3>Database Management</h3>
+            <p>Administer the localized `localStorage` system that stores the vehicle service cards data.</p>
+            
+            <hr class="settings-divider">
+
+            <div class="settings-action-row">
+              <div>
+                <h4>Reset Database to Factory Data</h4>
+                <p>Clears local overrides and restores the default 100 sample vehicle service records from jobs.json.</p>
+              </div>
+              <button id="btn-reset-db" class="btn-danger">
+                <i data-lucide="rotate-ccw"></i> Reset Database
+              </button>
+            </div>
+
+            <hr class="settings-divider">
+
+            <div class="settings-action-row">
+              <div>
+                <h4>Backup Database (Export JSON)</h4>
+                <p>Download the current database as a `.json` file containing all custom creations and modifications.</p>
+              </div>
+              <button id="btn-export-db" class="btn-secondary">
+                <i data-lucide="download"></i> Export Data
+              </button>
+            </div>
+
+            <hr class="settings-divider">
+
+            <div class="settings-action-row">
+              <div>
+                <h4>Restore Database (Import JSON)</h4>
+                <p>Upload a previously exported `.json` database file to overwrite the current records.</p>
+              </div>
+              <div class="upload-btn-wrapper">
+                <button class="btn-secondary"><i data-lucide="upload"></i> Import File</button>
+                <input type="file" id="import-db-file" accept=".json">
+              </div>
+            </div>
+          </div>
+          
+          <div class="settings-card glass-panel">
+            <h3>Developer & Student Info</h3>
+            <div class="student-profile">
+              <div class="avatar-large">
+                <i data-lucide="user"></i>
+              </div>
+              <div class="profile-details">
+                <h4>Janakiraman E</h4>
+                <p class="reg-no">Reg No: 411625243022</p>
+                <p class="college">PDKVCET, Dept of AIDS, Year II</p>
+                <span class="badge badge-accent">SIH 2026 Practical Assessment</span>
+              </div>
+            </div>
+            
+            <hr class="settings-divider">
+            
+            <h3>Awkward Data Handling Compliance</h3>
+            <ul class="compliance-list">
+              <li>
+                <div class="comp-icon"><i data-lucide="check"></i></div>
+                <div>
+                  <strong>Missing Parts Cost (JC-2026-0031):</strong> 
+                  Visual asterisks on register list, red disclaimer card inside invoices, and partial total disclaimer via the Assistant.
+                </div>
+              </li>
+              <li>
+                <div class="comp-icon"><i data-lucide="check"></i></div>
+                <div>
+                  <strong>Search Homophone Precision (JC-2026-0032/33):</strong> 
+                  Disambiguates "Suresh Kumar" vs "Suresh Kumar R" strictly by customer tokens instead of leaking results.
+                </div>
+              </li>
+              <li>
+                <div class="comp-icon"><i data-lucide="check"></i></div>
+                <div>
+                  <strong>Junk / Null Records (JC-2026-0034):</strong> 
+                  Sanitizes empty vehicle strings, lists blanks gracefully, and implements assistant replies for unmapped data.
+                </div>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== MODAL: CREATE / EDIT JOB CARD ===== -->
+  <div id="job-modal" class="modal-overlay hidden no-print">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3 id="modal-title">Create New Job Card</h3>
+        <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+      </div>
+      
+      <form id="job-form">
+        <input type="hidden" id="modal-job-id-val">
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="form-vehicle-no">Vehicle Registration No *</label>
+            <input type="text" id="form-vehicle-no" placeholder="e.g. TN-09-AB-1234" required pattern="^[A-Z0-9\s-]{4,15}$">
+            <span class="help-text">Standard Indian registration plate format</span>
+          </div>
+
+          <div class="form-group">
+            <label for="form-customer">Customer Full Name *</label>
+            <input type="text" id="form-customer" placeholder="e.g. Ramesh Kumar" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="form-work-desc">Work Description *</label>
+            <textarea id="form-work-desc" placeholder="Details of repair or servicing to be done..." required rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="form-parts-cost">Parts Cost (₹)</label>
+            <input type="number" id="form-parts-cost" placeholder="Leave empty for partial total" min="0">
+            <span class="help-text">Leave blank to simulate pending parts estimate</span>
+          </div>
+
+          <div class="form-group">
+            <label for="form-labour-cost">Labour Cost (₹) *</label>
+            <input type="number" id="form-labour-cost" placeholder="e.g. 1500" required min="0">
+          </div>
+
+          <div class="form-group">
+            <label for="form-status">Job Status *</label>
+            <select id="form-status" required class="select-input">
+              <option value="in_progress">In Progress</option>
+              <option value="awaiting_parts">Awaiting Parts</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="form-date-in">Date Checked In *</label>
+            <input type="date" id="form-date-in" required>
+          </div>
+          
+          <div class="form-group" id="form-date-out-wrapper">
+            <label for="form-date-out">Date Delivered (Date Out)</label>
+            <input type="date" id="form-date-out">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-modal-cancel" class="btn-secondary">Cancel</button>
+          <button type="submit" id="btn-modal-submit" class="btn-primary">Save Job Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Styling Wrapper for Printing -->
+  <div id="print-invoice-wrapper" class="print-only">
+    <!-- Clean, non-styled, high-contrast invoice layout for printing -->
+  </div>
+
+  <script src="app.js?v=2.4"></script>
+</body>
+</html>
